@@ -482,8 +482,8 @@ function buildAtoms(q){const A=[];
    bank.filter(x=>/^note\s*:/i.test(x)).forEach(x=>A.push(...atomsOf('<div class="note">'+esc(x)+'</div>')))}
   if(ln(q.notes).length){A.push(...atomsOf(hd('Note')));ln(q.notes).forEach((x,i,a)=>A.push(...atomsOf('<p class="si">'+(a.length>1?(i+1)+'. ':'')+esc(x)+'</p>')))}
   if(ln(q.terms).length){A.push(...atomsOf(hd('Terms &amp; conditions')));ln(q.terms).forEach((x,i)=>{const[a,b]=lab(x);A.push(...atomsOf('<p class="si">'+(i+1)+'. '+(a?'<b>'+esc(a)+':</b> '+esc(b):esc(b))+'</p>'))})}
-  A.push(...atomsOf(hd('Project coordination details')+'<table class="sum"><tbody><tr><td style="width:38%"><b>Project in-charge</b></td><td>'+esc(signer.name)+'</td></tr><tr><td><b>Company</b></td><td>VSN INTERIORS</td></tr><tr><td><b>Location</b></td><td>'+esc(q.location)+'</td></tr><tr><td><b>Email</b></td><td>'+esc(signer.email)+'</td></tr></tbody></table>'));
-  A.push(...atomsOf(hd('Client acceptance')+'<p class="kw">I have read, understood, and agreed to the above terms and conditions.</p><div class="signs" style="margin-top:34px"><div>Client name</div><div>Signature</div><div>Date</div></div>'));
+  A.push(...atomsOf(hd('Project coordination details')+'<table class="sum"><tbody><tr><td><b>Project in-charge:</b> '+esc(signer.name)+'</td><td><b>Company:</b> VSN INTERIORS</td></tr><tr><td><b>Location:</b> '+esc(q.location)+'</td><td><b>Email:</b> '+esc(signer.email)+'</td></tr></tbody></table>'));
+  A.push(...atomsOf(hd('Client acceptance')+'<p class="kw">I have read, understood, and agreed to the above terms and conditions.</p><div class="signs" style="margin-top:28px"><div>Client name</div><div>Signature</div><div>Date</div></div>'));
   return A
  }else{
   A.push(...atomsOf('<h2 class="sec">'+esc(q.rateTitle)+'</h2>'));
