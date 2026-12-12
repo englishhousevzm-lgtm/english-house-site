@@ -142,7 +142,7 @@ const fmtDate=iso=>{if(!iso)return '';const d=new Date(iso+'T00:00:00');return i
 const UNITS={sqft:'Sq. ft.',nos:'Nos.',each:'Each',metre:'Metre',lump:'Lump sum'};
 const CATS=['Cupboard & panelling work','Ceiling','Electrical','Lump sum items','Extra charges'];
 
-/* ---------- defaults (copied from the Raju Garu / Sridhar Garu quotations; all editable) ---------- */
+/* ---------- defaults (all editable) ---------- */
 const DEF_CATALOG=[
  {id:'tv',cat:CATS[0],name:'TV Unit',unit:'sqft',rate:900},
  {id:'arch',cat:CATS[0],name:'Arch Panelling',unit:'sqft',rate:850},
@@ -258,11 +258,11 @@ let rcat=LS.get('vsn2.rcat',null)||JSON.parse(JSON.stringify(DEF_RCAT));
 let texts=Object.assign({},DEF_TEXT,LS.get('vsn2.texts',{}));
 let signer=Object.assign({},DEF_SIGNER,LS.get('vsn2.signer',{}));
 let saved=LS.get('vsn2.saved',[]);
-let quote=LS.get('vsn2.draft',null)||sampleRaju();
+let quote=LS.get('vsn2.draft',null)||sampleRooms();
 let tab='quote';
 
 function L(id,qty,rate,inc){const c=DEF_CATALOG.find(x=>x.id===id);return{id,name:c.name,unit:c.unit,qty:qty==null?'':qty,rate:rate==null?c.rate:rate,inc:inc!==false}}
-function sampleRaju(){return{id:uid(),mode:'items',client:'Sri. Raju Garu',project:'',location:'Vizianagaram',date:'2026-10-08',title:'For flat interior cupboard work',intro:INTRO_ITEMS,
+function sampleRooms(){return{id:uid(),mode:'items',client:'Sample Client',project:'',location:'Vizianagaram',date:todayISO(),title:'For flat interior cupboard work',intro:INTRO_ITEMS,
  rooms:[
   {name:'Hall',scope:'',lines:[L('tv',70,900),L('arch',22,850)]},
   {name:'Pooja Room',scope:'',lines:[L('pooja',60,900)]},
@@ -274,7 +274,7 @@ function sampleRaju(){return{id:uid(),mode:'items',client:'Sri. Raju Garu',proje
   {name:'POP Ceiling',scope:'12.5 mm POP sheet; Tata steel bottom 0.80; patti 0.60.',lines:[L('pop',1100,70)]},
   {name:'Ceiling & Woodwork Electrical',scope:'',lines:[L('lights',20,1400),L('spot',10,350),L('wire'),L('sensor',1,700,false),L('strip',1,700,false),L('fanhook',1,800,false),L('elab',null,null,false)]}
  ],extras:[L('wpvc'),L('3d')],rateTitle:'',rateNote:'',rows:[]}}
-function sampleSridhar(){return{id:uid(),mode:'rates',client:'Sri. Sridhar Garu',project:'Flat work',location:'Vizianagaram',date:'2026-10-10',title:'For flat work',intro:INTRO_RATES,rooms:[],extras:[],rateTitle:'Woodwork Pricing | Per Sq. Ft.',rateNote:RATE_NOTE,rows:rcat.map(r=>({desc:r.desc,rate:r.rate,remark:r.remark}))}}
+function sampleRates(){return{id:uid(),mode:'rates',client:'Sample Client',project:'Flat work',location:'Vizianagaram',date:todayISO(),title:'For flat work',intro:INTRO_RATES,rooms:[],extras:[],rateTitle:'Woodwork Pricing | Per Sq. Ft.',rateNote:RATE_NOTE,rows:rcat.map(r=>({desc:r.desc,rate:r.rate,remark:r.remark}))}}
 function blank(mode){return mode==='items'?{id:uid(),mode,client:'',project:'',location:'Vizianagaram',date:todayISO(),title:'For flat interior cupboard work',intro:INTRO_ITEMS,rooms:[],extras:[],rateTitle:'',rateNote:'',rows:[]}
  :{id:uid(),mode,client:'',project:'',location:'Vizianagaram',date:todayISO(),title:'For flat work',intro:INTRO_RATES,rooms:[],extras:[],rateTitle:'Woodwork Pricing | Per Sq. Ft.',rateNote:RATE_NOTE,rows:rcat.map(r=>({desc:r.desc,rate:r.rate,remark:r.remark}))}}
 
@@ -418,7 +418,7 @@ function saveQuote(){const i=saved.findIndex(s=>s.id===quote.id);const copy=JSON
 function renderSaved(){let h='<div class="card"><h2>Start a new quotation</h2><div style="display:grid;gap:8px"><button class="btn" data-a="newItems">+ New room-wise quotation</button><button class="btn" data-a="newRates">+ New rate card</button></div>'
   +'<p class="mut">Tip: to make a similar quotation for another client, open an old one below and tap <b>Use as new</b> — then change the client name and numbers.</p></div>';
  h+='<div class="card"><h2>Saved quotations</h2>'+(saved.length?saved.map(s=>{const t=totals(s);return'<div class="saved"><div><b>'+esc(s.client||'(no name)')+'</b><div class="mut">'+esc(fmtDate(s.date))+' · '+(s.mode==='items'?'Room-wise · '+inr(t.grand):'Rate card')+'</div></div><button class="btn ghost sm" data-a="open" data-id="'+s.id+'">Open</button><button class="btn ghost sm" data-a="dup" data-id="'+s.id+'">Use as new</button><button class="btn red sm" data-a="del" data-id="'+s.id+'">✕</button></div>'}).join(''):'<p class="mut">Nothing saved yet. Tap <b>Save</b> at the bottom of the Quote tab.</p>')+'</div>';
- h+='<div class="card"><h2>Examples</h2><div style="display:grid;gap:8px"><button class="btn ghost" data-a="sRaju">Load Raju Garu sample (room-wise)</button><button class="btn ghost" data-a="sSridhar">Load Sridhar Garu sample (rate card)</button></div></div>';
+ h+='<div class="card"><h2>Examples</h2><div style="display:grid;gap:8px"><button class="btn ghost" data-a="sRooms">Load sample (room-wise)</button><button class="btn ghost" data-a="sRates">Load sample (rate card)</button></div></div>';
  $('#v-saved').innerHTML=h}
 $('#v-saved').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
  const load=q=>{quote=q;LS.set('vsn2.draft',quote);renderQuote();show('quote')};
@@ -426,7 +426,7 @@ $('#v-saved').addEventListener('click',e=>{const b=e.target.closest('[data-a]');
  else if(a==='open'){const s=saved.find(x=>x.id===id);if(s)load(JSON.parse(JSON.stringify(s)))}
  else if(a==='dup'){const s=saved.find(x=>x.id===id);if(s){const c=JSON.parse(JSON.stringify(s));c.id=uid();c.client='';c.date=todayISO();load(c)}}
  else if(a==='del')armed(b,'Sure?',()=>{saved=saved.filter(x=>x.id!==id);LS.set('vsn2.saved',saved);renderSaved()});
- else if(a==='sRaju')load(sampleRaju());else if(a==='sSridhar')load(sampleSridhar())});
+ else if(a==='sRooms')load(sampleRooms());else if(a==='sRates')load(sampleRates())});
 
 /* ---------- Items & Text tab ---------- */
 function renderItems(){let h='<div class="hint">Change prices here once — new quotations pick them up. Old saved quotations keep the prices they were made with.</div>';
